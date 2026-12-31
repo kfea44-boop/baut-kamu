@@ -1,4 +1,3 @@
-import 'dart:collection';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_application_1/model/cart_item.dart';
 import 'package:flutter_application_1/model/product_model.dart';
@@ -6,17 +5,14 @@ import 'package:flutter_application_1/model/product_model.dart';
 class CartProvider extends ChangeNotifier {
   final List<CartItem> _items = [];
 
-  UnmodifiableListView<CartItem> get items => UnmodifiableListView(_items);
+  List<CartItem> get items => List.unmodifiable(_items);
 
   int get totalItems => _items.fold(0, (sum, item) => sum + item.quantity);
 
-  double get totalAmount {
-    var total = 0.0;
-    for (final item in _items) {
-      total += item.price * item.quantity;
-    }
-    return total;
-  }
+  double get totalPrice =>
+      _items.fold(0, (sum, item) => sum + (item.price * item.quantity));
+
+  double get totalAmount => totalPrice;
 
   void addItem({
     required String id,
@@ -27,14 +23,22 @@ class CartProvider extends ChangeNotifier {
     if (index >= 0) {
       _items[index].quantity++;
     } else {
-      _items.add(CartItem(id: id, title: title, price: price));
+      _items.add(
+        CartItem(
+          id: id,
+          title: title,
+          price: price,
+          quantity: 1,
+        ),
+      );
     }
     notifyListeners();
   }
 
   void addProduct(Product product) {
+    final productId = product.id?.toString() ?? product.name;
     addItem(
-      id: product.id,
+      id: productId,
       title: product.name,
       price: product.price,
     );
@@ -60,13 +64,10 @@ class CartProvider extends ChangeNotifier {
     }
   }
 
-  void removeItem(String id) {
-    _items.removeWhere((item) => item.id == id);
-    notifyListeners();
-  }
-
-  void clearCart() {
+  void clear() {
     _items.clear();
     notifyListeners();
   }
+
+  void clearCart() => clear();
 }
